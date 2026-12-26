@@ -30,6 +30,24 @@ static DITRANSITIVE: &[&str] = &[
     "give", "gave", "given", "gives", "giving", "lose", "lost", "loses", "losing",
 ];
 
+fn is_appositive_plural_noun(pron_tok: &Token, noun_tok: &Token, after: &[Token]) -> bool {
+    let [ws_tok, next_tok, rest @ ..] = after else {
+        return false;
+    };
+
+    (pron_tok.kind.is_first_person_plural_pronoun() || pron_tok.kind.is_second_person_pronoun())
+        && noun_tok.kind.is_plural_noun()
+        && !noun_tok.kind.is_auxiliary_verb()
+        && ws_tok.kind.is_whitespace()
+        && (next_tok.kind.is_auxiliary_verb()
+            || next_tok.kind.is_verb_simple_past_form()
+            || (next_tok.kind.is_verb_lemma()
+                && !next_tok.kind.is_verb_third_person_singular_present_form()
+                && !next_tok.kind.is_preposition())
+            || (next_tok.kind.is_verb_past_form()
+                && rest.first().is_some_and(|t| t.kind.is_whitespace())))
+}
+
 pub struct PronounVerbAgreement<D> {
     expr: FirstMatchOf,
     dict: D,
@@ -187,6 +205,12 @@ impl<D: Dictionary> ExprLinter for PronounVerbAgreement<D> {
         }
 
         let verb_tok = toks.last()?;
+
+        if let Some((_, after)) = ctx
+            && is_appositive_plural_noun(pron_tok, verb_tok, after)
+        {
+            return None;
+        }
 
         if let Some((before, _)) = ctx
             && let [.., prev_word_tok, ws_tok] = before
