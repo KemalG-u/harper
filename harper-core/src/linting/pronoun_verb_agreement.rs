@@ -552,6 +552,75 @@ mod lints {
     }
 
     #[test]
+    fn dont_flag_5234_we_kids() {
+        assert_no_lints(
+            "We kids didn't know the water was dangerous.",
+            test_linter(),
+        );
+    }
+
+    #[test]
+    fn dont_flag_5234_we_adults() {
+        assert_no_lints("We adults should know better.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_cooks() {
+        assert_no_lints("We cooks take pride in our work.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_guards() {
+        assert_no_lints("We guards watched the entrance.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_fools() {
+        assert_no_lints("We fools believed every word he said.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_volunteers() {
+        assert_no_lints("We volunteers arrived early.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_parents() {
+        assert_no_lints("We parents worry too much.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_we_hosts() {
+        assert_no_lints("We hosts made everyone feel welcome.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_already_passing() {
+        assert_no_lints("We teenagers thought we knew everything.", test_linter());
+        assert_no_lints("We Americans tend to do things differently.", test_linter());
+        assert_no_lints("We writers often struggle with dialogue.", test_linter());
+    }
+
+    #[test]
+    fn dont_flag_5234_you_kids() {
+        assert_no_lints("You kids should go to bed.", test_linter());
+    }
+
+    #[test]
+    fn still_flags_5234_we_walks() {
+        assert_suggestion_result(
+            "We walks to school every day.",
+            test_linter(),
+            "We walk to school every day.",
+        );
+    }
+
+    #[test]
+    fn still_flags_5234_we_drops() {
+        assert_suggestion_result("We drops the ball.", test_linter(), "We drop the ball.");
+    }
+
+    #[test]
     fn dont_flag_she_further_explained() {
         assert_no_lints("She further explained the plan.", test_linter());
     }
